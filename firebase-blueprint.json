@@ -1,0 +1,255 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and privacy toggles for Moodly (no PII email/phone stored).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "uiLanguage": {
+          "type": "string",
+          "enum": ["ar-EG", "ar", "en"]
+        },
+        "saveAnalysesByDefault": {
+          "type": "boolean"
+        },
+        "saveOriginalText": {
+          "type": "boolean"
+        },
+        "saveConversations": {
+          "type": "boolean"
+        },
+        "hasConsentedToSaveChats": {
+          "type": "boolean"
+        },
+        "includeChatsInStats": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "uiLanguage",
+        "saveAnalysesByDefault",
+        "saveOriginalText",
+        "saveConversations",
+        "hasConsentedToSaveChats",
+        "includeChatsInStats",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmotionAnalysis": {
+      "title": "EmotionAnalysis",
+      "description": "A saved emotion analysis record belonging strictly to one user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "originalText": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "textSaved": {
+          "type": "boolean"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["Egyptian Arabic", "Modern Standard Arabic", "English", "Mixed"]
+        },
+        "primaryEmotion": {
+          "type": "string",
+          "enum": [
+            "Happiness",
+            "Sadness",
+            "Anger",
+            "Fear",
+            "Anxiety",
+            "Love",
+            "Excitement",
+            "Frustration",
+            "Disappointment",
+            "Hope",
+            "Surprise",
+            "Neutral"
+          ]
+        },
+        "secondaryEmotions": {
+          "type": "array"
+        },
+        "confidence": {
+          "type": "object"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "evidencePhrases": {
+          "type": "array"
+        },
+        "nuanceNotes": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "wordCount": {
+          "type": "number"
+        },
+        "charCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "textSaved",
+        "language",
+        "primaryEmotion",
+        "secondaryEmotions",
+        "confidence",
+        "explanation",
+        "evidencePhrases",
+        "wordCount",
+        "charCount",
+        "createdAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Metadata for a saved Talk to Mimi conversation (created only after user consent).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["listen", "understand", "solve", "encourage"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar-EG", "ar", "en"]
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "includeInStats": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "mode",
+        "language",
+        "messageCount",
+        "includeInStats",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual message inside a saved Talk to Mimi conversation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "mimiMood": {
+          "type": "string",
+          "enum": [
+            "happy",
+            "sad",
+            "angry",
+            "worried",
+            "excited",
+            "thinking",
+            "neutral",
+            "caring",
+            "celebrating",
+            "safety"
+          ]
+        },
+        "safetyAlert": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "role", "content", "safetyAlert", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user preferences and privacy settings (owner-only)."
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": { "$ref": "EmotionAnalysis" },
+      "description": "Private saved emotion analyses for the authenticated user."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "Conversation" },
+      "description": "Private Talk to Mimi saved conversations (opt-in consent)."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "Messages belonging to a user's saved Talk to Mimi conversation."
+    }
+  }
+}

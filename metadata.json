@@ -1,0 +1,6 @@
+{
+  "name": "Moodly",
+  "description": "Your feelings, understood. An AI emotion analysis and empathetic companion platform supporting Egyptian Arabic, Modern Standard Arabic, and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

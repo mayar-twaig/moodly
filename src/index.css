@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@theme {
+  /* Moodly Pastel Palette */
+  --color-cream: #fffbf7;
+  --color-blush: #fdf0f5;
+  --color-pink-soft: #f9d8e6;
+  --color-pink-accent: #d9578c;
+  --color-lavender-soft: #f1ecfb;
+  --color-lavender: #dcd2f5;
+  --color-purple-accent: #7a58bd;
+  --color-purple-deep: #4e3775;
+  --color-peach-soft: #feefe6;
+  --color-peach: #f7d5c2;
+  --color-ink: #352747;
+  --color-ink-muted: #6c5b80;
+  --color-hairline: #eadff0;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Tajawal", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[lang="en"] {
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  html[lang="ar"],
+  html[lang="ar-EG"] {
+    font-family: "Tajawal", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(ellipse 80% 55% at 10% -10%, rgba(249, 216, 230, 0.55) 0%, rgba(255, 251, 247, 0) 60%),
+      radial-gradient(ellipse 70% 50% at 95% 5%, rgba(220, 210, 245, 0.5) 0%, rgba(255, 251, 247, 0) 58%),
+      radial-gradient(ellipse 65% 45% at 50% 105%, rgba(254, 239, 230, 0.65) 0%, rgba(255, 251, 247, 0) 55%),
+      #fffbf7;
+    overflow-x: hidden;
+  }
+}
+
+/* Soft card utility */
+.moodly-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--color-hairline);
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 30px -16px rgba(122, 88, 189, 0.16);
+}
+
+.moodly-soft-panel {
+  background: rgba(241, 236, 251, 0.5);
+  border-radius: 1.25rem;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mimi Mascot Keyframe Animations (compositor-only: transform & opacity) */
+@keyframes mimiFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes mimiBounce {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  40% {
+    transform: translateY(-10px) scale(1.03);
+  }
+  65% {
+    transform: translateY(-2px) scale(0.99);
+  }
+}
+
+@keyframes mimiTailWag {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes mimiTailFast {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes mimiEarLeft {
+  0%, 86%, 100% {
+    transform: rotate(0deg);
+  }
+  90% {
+    transform: rotate(-8deg);
+  }
+  94% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes mimiEarRight {
+  0%, 72%, 100% {
+    transform: rotate(0deg);
+  }
+  76% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes mimiBlink {
+  0%, 46%, 50%, 94%, 98%, 100% {
+    transform: scaleY(1);
+  }
+  48%, 96% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes mimiTalkMouth {
+  0%, 100% {
+    transform: scaleY(0.85);
+  }
+  50% {
+    transform: scaleY(1.35);
+  }
+}
+
+@keyframes mimiThoughtFloat {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+@keyframes mimiSway {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes mimiDotPulse {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-mimi-float {
+  animation: mimiFloat 3.6s ease-in-out infinite;
+}
+
+.animate-mimi-bounce {
+  animation: mimiBounce 1.8s ease-in-out infinite;
+}
+
+.animate-mimi-tail {
+  transform-origin: 145px 158px;
+  animation: mimiTailWag 2.8s ease-in-out infinite;
+}
+
+.animate-mimi-tail-fast {
+  transform-origin: 145px 158px;
+  animation: mimiTailFast 0.9s ease-in-out infinite;
+}
+
+.animate-mimi-ear-l {
+  transform-origin: 68px 72px;
+  animation: mimiEarLeft 4.8s ease-in-out infinite;
+}
+
+.animate-mimi-ear-r {
+  transform-origin: 132px 72px;
+  animation: mimiEarRight 5.4s ease-in-out infinite;
+}
+
+.animate-mimi-blink {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: mimiBlink 4.4s ease-in-out infinite;
+}
+
+.animate-mimi-talk {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: mimiTalkMouth 0.45s ease-in-out infinite;
+}
+
+.animate-mimi-thought {
+  animation: mimiThoughtFloat 2s ease-in-out infinite;
+}
+
+.animate-mimi-sway {
+  animation: mimiSway 3.4s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mimi-float,
+  .animate-mimi-bounce,
+  .animate-mimi-tail,
+  .animate-mimi-tail-fast,
+  .animate-mimi-ear-l,
+  .animate-mimi-ear-r,
+  .animate-mimi-blink,
+  .animate-mimi-talk,
+  .animate-mimi-thought,
+  .animate-mimi-sway,
+  .animate-fade-in-up {
+    animation: none !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

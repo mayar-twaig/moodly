@@ -1,0 +1,389 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net — default deny everything not explicitly permitted
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Reusable Hardened Primitives ----------
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidEmotion(val) {
+      return val is string && val in [
+        'Happiness',
+        'Sadness',
+        'Anger',
+        'Fear',
+        'Anxiety',
+        'Love',
+        'Excitement',
+        'Frustration',
+        'Disappointment',
+        'Hope',
+        'Surprise',
+        'Neutral'
+      ];
+    }
+
+    function isValidTextLanguage(val) {
+      return val is string && val in [
+        'Egyptian Arabic',
+        'Modern Standard Arabic',
+        'English',
+        'Mixed'
+      ];
+    }
+
+    function isValidUILanguage(val) {
+      return val is string && val in ['ar-EG', 'ar', 'en'];
+    }
+
+    function isValidTalkMode(val) {
+      return val is string && val in ['listen', 'understand', 'solve', 'encourage'];
+    }
+
+    function isValidMimiMood(val) {
+      return val is string && val in [
+        'happy',
+        'sad',
+        'angry',
+        'worried',
+        'excited',
+        'thinking',
+        'neutral',
+        'caring',
+        'celebrating',
+        'safety'
+      ];
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'displayName',
+        'uiLanguage',
+        'saveAnalysesByDefault',
+        'saveOriginalText',
+        'saveConversations',
+        'hasConsentedToSaveChats',
+        'includeChatsInStats',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'displayName',
+        'uiLanguage',
+        'saveAnalysesByDefault',
+        'saveOriginalText',
+        'saveConversations',
+        'hasConsentedToSaveChats',
+        'includeChatsInStats',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && data.displayName is string
+      && data.displayName.size() <= 80
+      && isValidUILanguage(data.uiLanguage)
+      && data.saveAnalysesByDefault is bool
+      && data.saveOriginalText is bool
+      && data.saveConversations is bool
+      && data.hasConsentedToSaveChats is bool
+      && data.includeChatsInStats is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSecondaryEmotions(arr) {
+      return arr is list
+        && arr.size() <= 4
+        && (arr.size() == 0 || isValidEmotion(arr[0]));
+    }
+
+    function isValidEvidencePhrases(arr) {
+      return arr is list
+        && arr.size() <= 12
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 260));
+    }
+
+    function isValidEmotionAnalysis(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'textSaved',
+        'language',
+        'primaryEmotion',
+        'secondaryEmotions',
+        'confidence',
+        'explanation',
+        'evidencePhrases',
+        'wordCount',
+        'charCount',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'originalText',
+        'textSaved',
+        'language',
+        'primaryEmotion',
+        'secondaryEmotions',
+        'confidence',
+        'explanation',
+        'evidencePhrases',
+        'nuanceNotes',
+        'wordCount',
+        'charCount',
+        'createdAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && data.textSaved is bool
+      && (
+        !('originalText' in data)
+        || data.originalText == null
+        || (data.originalText is string && data.originalText.size() <= 6000)
+      )
+      && isValidTextLanguage(data.language)
+      && isValidEmotion(data.primaryEmotion)
+      && isValidSecondaryEmotions(data.secondaryEmotions)
+      && data.confidence is map
+      && data.confidence.size() <= 12
+      && data.explanation is string
+      && data.explanation.size() >= 1
+      && data.explanation.size() <= 1500
+      && isValidEvidencePhrases(data.evidencePhrases)
+      && (!('nuanceNotes' in data) || (data.nuanceNotes is string && data.nuanceNotes.size() <= 800))
+      && data.wordCount is number
+      && data.wordCount >= 0
+      && data.wordCount <= 5000
+      && data.charCount is number
+      && data.charCount >= 0
+      && data.charCount <= 6000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidConversation(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'title',
+        'mode',
+        'language',
+        'messageCount',
+        'includeInStats',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'title',
+        'mode',
+        'language',
+        'messageCount',
+        'includeInStats',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 120
+      && isValidTalkMode(data.mode)
+      && isValidUILanguage(data.language)
+      && data.messageCount is number
+      && data.messageCount >= 0
+      && data.messageCount <= 2000
+      && data.includeInStats is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'role',
+        'content',
+        'safetyAlert',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'role',
+        'content',
+        'mimiMood',
+        'safetyAlert',
+        'createdAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && data.role is string
+      && data.role in ['user', 'assistant']
+      && data.content is string
+      && data.content.size() >= 1
+      && data.content.size() <= 4000
+      && (!('mimiMood' in data) || isValidMimiMood(data.mimiMood))
+      && data.safetyAlert is bool
+      && data.createdAt is timestamp;
+    }
+
+    // ---------- /users/{userId} (Owner-Only Preferences, No PII) ----------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'uiLanguage',
+          'saveAnalysesByDefault',
+          'saveOriginalText',
+          'saveConversations',
+          'hasConsentedToSaveChats',
+          'includeChatsInStats',
+          'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      // ---------- /users/{userId}/analyses/{analysisId} ----------
+      match /analyses/{analysisId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isVerifiedOwner(userId)
+          && isValidEmotionAnalysis(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // ---------- /users/{userId}/conversations/{conversationId} ----------
+      match /conversations/{conversationId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isVerifiedOwner(userId)
+          && isValidConversation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isVerifiedOwner(userId)
+          && isValidConversation(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'mode',
+            'messageCount',
+            'includeInStats',
+            'updatedAt'
+          ]);
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid;
+
+        // ---------- /users/{userId}/conversations/{conversationId}/messages/{messageId} ----------
+        match /messages/{messageId} {
+          allow get: if isSignedIn()
+            && isValidId(userId)
+            && isValidId(conversationId)
+            && isValidId(messageId)
+            && request.auth.uid == userId
+            && existing().ownerId == request.auth.uid;
+          allow list: if isSignedIn()
+            && isValidId(userId)
+            && isValidId(conversationId)
+            && request.auth.uid == userId
+            && resource.data.ownerId == request.auth.uid;
+          allow create: if isSignedIn()
+            && isValidId(userId)
+            && isValidId(conversationId)
+            && isValidId(messageId)
+            && isVerifiedOwner(userId)
+            && isValidChatMessage(incoming(), userId)
+            && incoming().createdAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId))
+            && get(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)).data.ownerId == request.auth.uid;
+          allow update: if false;
+          allow delete: if isSignedIn()
+            && isValidId(userId)
+            && isValidId(conversationId)
+            && isValidId(messageId)
+            && request.auth.uid == userId
+            && existing().ownerId == request.auth.uid;
+        }
+      }
+    }
+  }
+}
